@@ -1,65 +1,70 @@
 
 <!DOCTYPE html>
-<html>
-    <head>
-        <title>Insert Page</title>
-        <style>
-        body
-        {
-            font-family: Arial, sans-serif;
-            background-color: #f0f2f5;
-        }
-        .center-align
-        {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin-top: 100px;
-        }
-        input[type="text"]
-        {
-            padding: 10px 15px;
-            width: 250px;
-            margin: 10px 0;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            font-size: 16px;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
-            transition: all 0.3s ease;
-        }
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Insert Patient Record</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>Insert Patient Record</h1>
+      <p class="subtitle">Fill all required fields and submit</p>
+    </header>
 
-        input[type="text"]:focus
-        {
-            border-color: #007bff;
-            box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
-            outline: none;
-        }
-
-        button
-        {
-            padding: 10px 20px;
-            background-color: #007bff;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            font-size: 16px;
-            cursor: pointer;
-            margin-top: 10px;
-            transition: background-color 0.3s ease;
-        }
-
-        button:hover
-        {
-            background-color: #0056b3;
-        }
-        </style>
-    </head>
-    <body>
-        <div class="center-align">
-        <input type="text" id="patient" placeholder="Enter patient">
-        <input type="text"  id="doctor" placeholder="Enter Doctor">
-        <button onclick="submit()">Submit</button>
+    <main class="panel">
+      <form id="insert-form" action="/insert" method="post">
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="firstName">First name</label>
+            <input id="firstName" name="firstName" type="text" required />
+          </div>
+          <div class="form-row">
+            <label for="lastName">Last name</label>
+            <input id="lastName" name="lastName" type="text" required />
+          </div>
+          <div class="form-row">
+            <label for="doctorAssigned">Doctor assigned</label>
+            <input id="doctorAssigned" name="doctorAssigned" type="text" required />
+          </div>
+          <div class="form-row">
+            <label for="dateOfAdmission">Date of admission</label>
+            <input id="dateOfAdmission" name="dateOfAdmission" type="date" required />
+          </div>
+          <div class="form-row" style="grid-column: span 2;">
+            <label for="diagnosis">Diagnosed with</label>
+            <input id="diagnosis" name="diagnosis" type="text" required />
+          </div>
+          <div class="form-row" style="grid-column: span 2;">
+            <label for="treatmentPrescribed">Treatment prescribed</label>
+            <input id="treatmentPrescribed" name="treatmentPrescribed" type="text" required />
+          </div>
+          <div class="form-row" style="grid-column: span 2;">
+            <label for="costOfTreatment">Cost of treatment (₹)</label>
+            <input id="costOfTreatment" name="costOfTreatment" type="number" min="0" step="0.01" required />
+          </div>
         </div>
-    </body>
-    <script src="script.js"></script>
+        <div style="margin-top:16px; display:flex; gap:12px;">
+          <button class="primary" type="submit">Submit</button>
+          <button type="button" onclick="window.location.href='index.html'">Back</button>
+        </div>
+      </form>
+      <p id="status" style="margin-top:12px; color: var(--muted);"></p>
+    </main>
+
+    <footer class="app-footer">
+      &copy; <span id="year"></span> College Project
+    </footer>
+
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('success')) {
+        const s = document.getElementById('status');
+        s.style.color = '#22c55e';
+        s.textContent = 'Record inserted successfully.';
+      }
+      document.getElementById('year').textContent = new Date().getFullYear();
+    </script>
+  </body>
 </html>

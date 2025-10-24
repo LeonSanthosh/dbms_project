@@ -1,47 +1,80 @@
 <!DOCTYPE html>
-<html>
-<head>
-  <title>Data from MongoDB</title>
-  <style>
-    table {
-      width: 50%;
-      border-collapse: collapse;
-      margin: 20px auto;
-    }
-    th, td {
-      border: 1px solid #ddd;
-      padding: 8px;
-      text-align: center;
-    }
-    th {
-      background-color: #f4f4f4;
-    }
-  </style>
-</head>
-<body>
-  <h1 style="text-align:center;">User Data from MongoDB</h1>
-  <table>
-    <thead>
-      <tr><th>Patient</th><th>Doctor</th>
-      </tr>
-    </thead>
-    <tbody id="data-table">
-    </tbody>
-  </table>
-  <script>
-    fetch('/api/data')
-      .then(res => res.json())
-      .then(data => {
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>View Patient Records</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>Patient Records</h1>
+      <p class="subtitle">All records stored in MongoDB</p>
+    </header>
+
+    <main class="panel">
+      <div style="display:flex; justify-content: space-between; align-items:center; margin-bottom: 12px;">
+        <div style="color: var(--muted);">Click delete on a row to remove it.</div>
+        <div style="display:flex; gap: 8px;">
+          <button class="primary" onclick="window.location.href='insert.html'">Add New</button>
+          <button onclick="window.location.href='index.html'">Home</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>First name</th>
+              <th>Last name</th>
+              <th>Doctor</th>
+              <th>Date of admission</th>
+              <th>Diagnosis</th>
+              <th>Treatment</th>
+              <th>Cost (₹)</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="data-table"></tbody>
+        </table>
+      </div>
+      <p id="status" style="margin-top:12px; color: var(--muted);"></p>
+    </main>
+
+    <footer class="app-footer">&copy; <span id="year"></span> College Project</footer>
+
+    <script>
+      async function load() {
+        const res = await fetch('/api/data');
+        const data = await res.json();
         const table = document.getElementById('data-table');
-        data.forEach(item => {
-          const row = document.createElement('tr');
-          row.innerHTML = `<td>${item.patient}</td><td>${item.doctor}</td>`;
-          table.appendChild(row);
-        });
-      });
-  </script>
-</body>
-</html>
+        table.innerHTML = '';
+        for (const item of data) {
+          const tr = document.createElement('tr');
+          const date = item.dateOfAdmission ? new Date(item.dateOfAdmission) : null;
+          tr.innerHTML = `
+            <td>${item._id}</td>
+            <td>${item.firstName || ''}</td>
+            <td>${item.lastName || ''}</td>
+            <td>${item.doctorAssigned || ''}</td>
+            <td>${date ? date.toLocaleDateString() : ''}</td>
+            <td>${item.diagnosis || ''}</td>
+            <td>${item.treatmentPrescribed || ''}</td>
+            <td>${item.costOfTreatment != null ? Number(item.costOfTreatment).toFixed(2) : ''}</td>
+            <td>
+              <form method="post" action="/delete" onsubmit="return confirm('Delete this record?');">
+                <input type="hidden" name="id" value="${item._id}" />
+                <button type="submit">Delete</button>
+              </form>
+            </td>`;
+          table.appendChild(tr);
+        }
+      }
+      document.getElementById('year').textContent = new Date().getFullYear();
+      load();
+    </script>
+  </body>
+  </html>
 
 
 

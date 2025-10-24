@@ -1,66 +1,81 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <title>Delete Page</title>
-        <style>
-        body
-        {
-            font-family: Arial, sans-serif;
-            background-color: #f0f2f5;
-        }
-        .center-align
-        {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin-top: 100px;
-        }
-        input[type="text"]
-        {
-            padding: 10px 15px;
-            width: 250px;
-            margin: 10px 0;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            font-size: 16px;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
-            transition: all 0.3s ease;
-        }
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Delete Patient Record</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>Delete Patient Record</h1>
+      <p class="subtitle">Delete by MongoDB document ID</p>
+    </header>
 
-        input[type="text"]:focus
-        {
-            border-color: #007bff;
-            box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
-            outline: none;
-        }
-
-        button
-        {
-            padding: 10px 20px;
-            background-color: #007bff;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            font-size: 16px;
-            cursor: pointer;
-            margin-top: 10px;
-            transition: background-color 0.3s ease;
-        }
-
-        button:hover
-        {
-            background-color: #0056b3;
-        }
-        </style>
-    </head>
-    <body>
-        <div class="center-align">
-        <form action="/delete" method="post">
-            <input type="text" id="patient" placeholder="Enter patient">
-            <button onclick="Delete()">Delete</button>
-        </form>
+    <main class="panel">
+      <form action="/delete" method="post" style="display:flex; gap: 8px; align-items: flex-end; flex-wrap: wrap;">
+        <div class="form-row" style="flex: 1 1 380px;">
+          <label for="id">Document ID</label>
+          <input type="text" id="id" name="id" placeholder="Enter _id to delete" required />
         </div>
-    </body>
-    <script src="script.js"></script>
+        <div>
+          <button class="primary" type="submit" onclick="return confirm('Delete this record?');">Delete</button>
+        </div>
+        <div>
+          <button type="button" onclick="window.location.href='view.html'">View Records</button>
+        </div>
+      </form>
+
+      <p id="status" style="margin-top:12px; color: var(--muted);"></p>
+
+      <h3 style="margin-top:24px; color: var(--muted);">Recent records</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>First</th>
+              <th>Last</th>
+              <th>Doctor</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="recent-table"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <footer class="app-footer">&copy; <span id="year"></span> College Project</footer>
+
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const statusEl = document.getElementById('status');
+      if (params.get('deleted')) {
+        statusEl.style.color = '#22c55e';
+        statusEl.textContent = 'Record deleted successfully.';
+      }
+
+      async function loadRecent() {
+        const res = await fetch('/api/data');
+        const data = await res.json();
+        const table = document.getElementById('recent-table');
+        table.innerHTML = '';
+        for (const item of data.slice(0, 10)) {
+          const tr = document.createElement('tr');
+          const date = item.dateOfAdmission ? new Date(item.dateOfAdmission) : null;
+          tr.innerHTML = `
+            <td>${item._id}</td>
+            <td>${item.firstName || ''}</td>
+            <td>${item.lastName || ''}</td>
+            <td>${item.doctorAssigned || ''}</td>
+            <td>${date ? date.toLocaleDateString() : ''}</td>
+          `;
+          table.appendChild(tr);
+        }
+      }
+      document.getElementById('year').textContent = new Date().getFullYear();
+      loadRecent();
+    </script>
+  </body>
 </html>
 
