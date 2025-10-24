@@ -1,34 +1,28 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <title>Hospital Management</title>
-        <link rel="stylesheet" href="style.css">
-    </head>
-    <body>
-        <div class="center-align">
-            <h1>Hospital Management</h1>
-        </div>
-        ,<div class="center-align">
-            <button onclick="gotoinsert()">Insert</button>
-            <button onclick="gotoview()">view</button>
-            <button onclick="gotodelete()">Delete</button>
-        </div>
-    </body>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hospital Management System</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>Hospital Management System</h1>
+      <p class="subtitle">Patient admissions and treatment records</p>
+    </header>
+    <main class="menu">
+      <button class="primary" onclick="go('insert.html')">Insert Record</button>
+      <button onclick="go('view.html')">View Records</button>
+      <button onclick="go('delete.html')">Delete Records</button>
+    </main>
+    <footer class="app-footer">&copy; <span id="year"></span> College Project</footer>
     <script>
-        function gotoinsert()
-        {
-            window.location.href="insert.html"
-        }
-        function gotoview()
-        {
-            window.location.href="view.html"
-        }
-        function gotodelete()
-        {
-            window.location.href="delete.html"
-        }
+      function go(path) { window.location.href = path; }
+      document.getElementById('year').textContent = new Date().getFullYear();
     </script>
-</html>
+  </body>
+  </html>
 
 
 
